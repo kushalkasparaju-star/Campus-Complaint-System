@@ -1,0 +1,38 @@
+<tr id="issue-row-{{ issue.pk }}">
+  <td><input type="checkbox" name="issue_ids[]" value="{{ issue.pk }}"></td>
+  <td><a href="{% url 'issues:issue_detail' issue.pk %}">{{ issue.title }}</a></td>
+  <td>
+    <select id="status-{{ issue.pk }}" name="status" class="form-select form-select-sm" form="inline-form-{{ issue.pk }}">
+      {% for value, label in issue.STATUS_CHOICES %}
+      <option value="{{ value }}" {% if issue.status == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </td>
+  <td>
+    <select id="priority-{{ issue.pk }}" name="priority" class="form-select form-select-sm" form="inline-form-{{ issue.pk }}">
+      {% for value, label in issue.PRIORITY_CHOICES %}
+      <option value="{{ value }}" {% if issue.priority == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </td>
+  <td>
+    <select id="assigned-to-{{ issue.pk }}" name="assigned_to" class="form-select form-select-sm" form="inline-form-{{ issue.pk }}">
+      <option value="">Unassigned</option>
+      {% for u in staff_users %}
+        <option value="{{ u.pk }}" {% if issue.assigned_to_id == u.pk %}selected{% endif %}>{{ u.get_full_name|default:u.email }}</option>
+      {% endfor %}
+    </select>
+  </td>
+  <td>
+    <form
+      method="post"
+      id="inline-form-{{ issue.pk }}"
+      hx-post="{% url 'issues:admin_inline_update' issue.pk %}"
+      hx-target="#issue-row-{{ issue.pk }}"
+      hx-swap="outerHTML"
+      hx-include="#status-{{ issue.pk }},#priority-{{ issue.pk }},#assigned-to-{{ issue.pk }}">
+      {% csrf_token %}
+      <button class="btn btn-sm btn-primary">Save</button>
+    </form>
+  </td>
+</tr>

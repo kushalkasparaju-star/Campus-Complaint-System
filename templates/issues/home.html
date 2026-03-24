@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Campus Issues</h3>
+  <a class="btn btn-primary" href="{% url 'issues:submit_issue' %}">Report Issue</a>
+</div>
+
+<form class="row g-2 mb-4" method="get">
+  <div class="col-sm-12">
+    <input type="text" name="q" class="form-control" placeholder="Search title, description, room..." value="{{ request.GET.q }}">
+  </div>
+  <div class="col-sm-4">
+    <select name="category" class="form-select">
+      <option value="">All Categories</option>
+      {% for value, label in view.model.CATEGORY_CHOICES %}
+      <option value="{{ value }}" {% if request.GET.category == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-sm-4">
+    <select name="status" class="form-select">
+      <option value="">All Status</option>
+      {% for value, label in view.model.STATUS_CHOICES %}
+      <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-sm-3">
+    <select name="priority" class="form-select">
+      <option value="">All Priority</option>
+      {% for value, label in view.model.PRIORITY_CHOICES %}
+      <option value="{{ value }}" {% if request.GET.priority == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-sm-3 form-check d-flex align-items-center ps-4">
+    <input class="form-check-input me-2" type="checkbox" value="1" id="newlyAddedHome" name="newly_added" {% if request.GET.newly_added == "1" %}checked{% endif %}>
+    <label class="form-check-label" for="newlyAddedHome">Newly added (24h)</label>
+  </div>
+  <div class="col-sm-1"><button class="btn btn-outline-primary w-100">Go</button></div>
+  <div class="col-sm-1"><a class="btn btn-outline-secondary w-100" href="{% url 'issues:home' %}">Reset</a></div>
+</form>
+
+<div class="d-flex gap-2 align-items-center mb-3">
+  <form method="post" action="{% url 'issues:save_filter' %}" class="d-flex gap-2">
+    {% csrf_token %}
+    <input type="hidden" name="query_string" value="{{ query_params }}">
+    <input type="text" name="name" class="form-control form-control-sm" placeholder="Save this filter as...">
+    <button class="btn btn-sm btn-outline-primary">Save Filter</button>
+  </form>
+  {% for sf in saved_filters %}
+    <a class="btn btn-sm btn-outline-dark" href="{% url 'issues:apply_saved_filter' sf.pk %}?next=home">{{ sf.name }}</a>
+  {% endfor %}
+</div>
+
+<div class="row g-3">
+  {% for issue in issues %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <span class="badge bg-secondary">{{ issue.category }}</span>
+          <span class="badge {% if issue.status == 'Resolved' %}bg-success{% elif issue.status == 'In Progress' %}bg-warning text-dark{% else %}bg-primary{% endif %}">{{ issue.status }}</span>
+        </div>
+        <h5 class="mt-2">{{ issue.title }}</h5>
+        {% if issue.created_at >= recent_cutoff %}
+        <span class="badge bg-success mb-2">New</span>
+        {% endif %}
+        <p class="text-muted small mb-2">{{ issue.block_or_room }}</p>
+        <p class="small mb-1">
+          Reported by: <strong>{{ issue.created_by.get_full_name|default:issue.created_by.email }}</strong>
+        </p>
+        <p class="small text-muted mb-2">Submitted: {{ issue.created_at|date:"M d, Y H:i" }}</p>
+        <p class="small text-truncate">{{ issue.description }}</p>
+      </div>
+      <div class="card-footer d-flex justify-content-between align-items-center">
+        <small class="text-muted">❤️ {{ issue.upvotes.count }}</small>
+        <a href="{% url 'issues:issue_detail' issue.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <p>No issues found.</p>
+  {% endfor %}
+</div>
+
+{% include "issues/partials/pagination.html" with page_obj=page_obj query_params=query_params %}
+{% endblock %}

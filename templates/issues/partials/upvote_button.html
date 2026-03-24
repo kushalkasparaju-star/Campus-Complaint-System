@@ -1,0 +1,8 @@
+<button
+  class="btn btn-outline-danger"
+  hx-post="{% url 'issues:issue_upvote' issue.pk %}"
+  hx-target="#upvote-wrap"
+  hx-swap="innerHTML">
+  {% if user in issue.upvotes.all %}💔 Remove Upvote{% else %}❤️ Upvote{% endif %}
+  ({{ issue.upvotes.count }})
+</button>

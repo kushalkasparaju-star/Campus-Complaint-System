@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-3">My Reported Issues</h3>
+<div class="list-group">
+  {% for issue in issues %}
+  <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" href="{% url 'issues:issue_detail' issue.pk %}">
+    <span>{{ issue.title }} <small class="text-muted">({{ issue.block_or_room }})</small></span>
+    <span class="badge {% if issue.status == 'Resolved' %}bg-success{% elif issue.status == 'In Progress' %}bg-warning text-dark{% else %}bg-primary{% endif %}">{{ issue.status }}</span>
+  </a>
+  {% empty %}
+  <div class="list-group-item">You have no issues yet.</div>
+  {% endfor %}
+</div>
+{% include "issues/partials/pagination.html" with page_obj=page_obj query_params=query_params %}
+{% endblock %}

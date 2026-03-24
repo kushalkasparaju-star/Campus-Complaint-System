@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-1">Admin Dashboard</h3>
+<p class="text-muted mb-3">Remaining issues: <strong>{{ remaining_count }}</strong></p>
+<div id="admin-feedback"></div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-12"><input class="form-control" name="q" placeholder="Search title, description, room..." value="{{ request.GET.q }}"></div>
+  <div class="col-md-3">
+    <select class="form-select" name="status">
+      <option value="">All Statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3">
+    <select class="form-select" name="priority">
+      <option value="">All Priorities</option>
+      {% for value, label in priority_choices %}
+      <option value="{{ value }}" {% if request.GET.priority == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3"><input class="form-control" name="department" placeholder="Department" value="{{ request.GET.department }}"></div>
+  <div class="col-md-2 form-check d-flex align-items-center ps-4">
+    <input class="form-check-input me-2" type="checkbox" name="newly_added" id="newlyAddedAdmin" value="1" {% if request.GET.newly_added == "1" %}checked{% endif %}>
+    <label class="form-check-label" for="newlyAddedAdmin">New 24h</label>
+  </div>
+  <div class="col-md-2 form-check d-flex align-items-center ps-4">
+    <input class="form-check-input me-2" type="checkbox" name="completed" id="completedAdmin" value="1" {% if request.GET.completed == "1" %}checked{% endif %}>
+    <label class="form-check-label" for="completedAdmin">Show completed only</label>
+  </div>
+  <div class="col-md-2 form-check d-flex align-items-center ps-4">
+    <input class="form-check-input me-2" type="checkbox" name="overdue" id="overdueAdmin" value="1" {% if request.GET.overdue == "1" %}checked{% endif %}>
+    <label class="form-check-label" for="overdueAdmin">Overdue</label>
+  </div>
+  <div class="col-md-2"><button class="btn btn-outline-primary w-100">Apply</button></div>
+  <div class="col-md-1"><a class="btn btn-outline-secondary w-100" href="{% url 'issues:admin_dashboard' %}">Reset</a></div>
+</form>
+
+<div class="d-flex gap-2 align-items-center mb-3">
+  <form method="post" action="{% url 'issues:save_filter' %}" class="d-flex gap-2">
+    {% csrf_token %}
+    <input type="hidden" name="query_string" value="{{ query_params }}">
+    <input type="text" name="name" class="form-control form-control-sm" placeholder="Save this filter as...">
+    <button class="btn btn-sm btn-outline-primary">Save Filter</button>
+  </form>
+  {% for sf in saved_filters %}
+    <a class="btn btn-sm btn-outline-dark" href="{% url 'issues:apply_saved_filter' sf.pk %}?next=admin">{{ sf.name }}</a>
+  {% endfor %}
+</div>
+
+<h4 class="mb-2">Remaining Issues</h4>
+<form
+  method="post"
+  action="{% url 'issues:issue_bulk_status' %}"
+  hx-post="{% url 'issues:issue_bulk_status' %}"
+  hx-target="#admin-table-section"
+  hx-swap="innerHTML">
+  {% csrf_token %}
+  <div id="admin-table-section">
+    {% include "issues/partials/admin_table_section.html" %}
+  </div>
+  <div class="d-flex gap-2">
+    <select name="bulk_status" class="form-select w-auto">
+      <option value="Open">Open</option>
+      <option value="In Progress">In Progress</option>
+      <option value="Resolved">Resolved</option>
+    </select>
+    <button class="btn btn-primary">Bulk Update</button>
+  </div>
+</form>
+{% include "issues/partials/pagination.html" with page_obj=issues_page query_params=query_params %}
+
+<hr class="my-4">
+<h4 class="mb-3">Completed Issues</h4>
+<div class="list-group">
+  {% for issue in completed_issues %}
+  <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" href="{% url 'issues:issue_detail' issue.pk %}">
+    <span>{{ issue.title }}</span>
+    <span class="badge bg-success">Resolved</span>
+  </a>
+  {% empty %}
+  <div class="list-group-item">No completed issues yet.</div>
+  {% endfor %}
+</div>
+{% endblock %}

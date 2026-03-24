@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h4 class="mb-3">Submit New Issue</h4>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          {{ form|crispy }}
+          <div
+            id="category-hint"
+            class="mb-3"
+            hx-get="{% url 'issues:category_hint' %}"
+            hx-trigger="load, change from:#id_category"
+            hx-include="#id_category"
+            hx-target="#category-hint"
+            hx-swap="innerHTML"></div>
+          <button class="btn btn-primary">Submit Issue</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

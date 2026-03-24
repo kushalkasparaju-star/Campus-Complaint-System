@@ -1,0 +1,19 @@
+<div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead><tr><th></th><th>Title</th><th>Status</th><th>Priority</th><th>Assigned</th><th>Update</th></tr></thead>
+    <tbody id="admin-issue-table-body">
+    {% for issue in issues_page %}
+      {% include "issues/partials/admin_issue_row.html" %}
+    {% empty %}
+      <tr><td colspan="6">No issues available.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div id="admin-feedback" hx-swap-oob="innerHTML">
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+</div>

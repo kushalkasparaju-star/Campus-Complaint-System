@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-3">Notifications</h3>
+<div class="list-group">
+  {% for notification in notifications %}
+    <div id="notif-{{ notification.pk }}">
+      {% include "notifications/partials/notification_item.html" %}
+    </div>
+  {% empty %}
+    <div class="list-group-item">No notifications yet.</div>
+  {% endfor %}
+</div>
+{% endblock %}
